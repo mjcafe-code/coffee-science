@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>커피 체리 구조도</title>
+<meta name="description" content="익은 커피 체리 한 알을 돌려 보고, 펼쳐 보고, 잘라 보는 3D 구조도. 부위마다 학술 용어, 설명, 여러 나라 말 이름을 실었습니다.">
+<meta property="og:title" content="커피 체리 구조도 | MJ Coffee Science">
+<meta property="og:description" content="돌려 보고, 펼쳐 보고, 잘라 보는 커피 체리">
+<meta property="og:type" content="website">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+Ethiopic&display=swap">
+<style>
+/* 한 가지 배색: 잎의 짙은 초록 바탕, 체리의 빨강, 파치먼트의 금빛 */
+:root{--bg:#123528;--bg2:#1d4d3a;--deep:#0c261c;--ink:#f6f3e6;--soft:#bfd0c2;--red:#d92b3a;--gold:#f0c56b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.6 "Noto Sans KR",sans-serif;word-break:keep-all;overflow:hidden}
+h1,h2{font-family:Hahmlet,"Noto Serif KR",serif;font-weight:600;line-height:1.15;margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{height:100%;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) 340px}
+#stage{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 46%,#2f6b50 0,var(--bg2) 38%,var(--bg) 78%)}
+#stage canvas{position:absolute;inset:0;display:block;touch-action:none;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+header{position:absolute;left:24px;top:18px;pointer-events:none;z-index:3}
+h1{font-size:clamp(24px,3vw,36px)}
+@media(max-width:860px){header p.off{display:none}}
+header p{margin:4px 0 0;color:var(--soft);font-size:14px}
+#lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#lines path{fill:none;stroke:#f6f3e6;stroke-opacity:.65;stroke-width:1.2}
+#lines circle{fill:var(--gold)}
+#lines .on path{stroke:var(--gold);stroke-opacity:1;stroke-width:2}
+#tags{position:absolute;inset:0;pointer-events:none;z-index:2}
+#tags button{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap;padding:5px 12px;border-radius:20px;background:#0c261ce0;font-size:15px;font-weight:500;line-height:1.4}
+#count{position:absolute;right:16px;top:14px;z-index:3;display:flex;align-items:center;background:var(--deep);border-radius:22px;font-size:15px}#count[hidden]{display:none}#count button{width:44px;height:44px;border-radius:50%;font-size:22px;line-height:1}#count button:hover{background:#28604a}#count button:disabled{opacity:.35;cursor:default}#cnt{min-width:58px;text-align:center}
+#flip{position:absolute;right:16px;top:14px;z-index:3;min-height:44px;padding:0 16px;border-radius:22px;background:var(--deep);font-size:14px}#flip:hover{background:#28604a}#flip[hidden]{display:none}
+#stage .sec{position:absolute;left:0;top:0;margin:0;z-index:2;font-weight:700;color:var(--gold);white-space:nowrap;visibility:hidden;pointer-events:none}
+#tags button::after{content:"";position:absolute;inset:-6px 0}
+#tags button:hover{background:#28604a}
+#tags button.on{background:var(--gold);color:#23190a}
+</style>
+</head>
+<body>
+<div id="app">
+<section id="stage" aria-label="커피 체리 3D 화면">
+<header><h1>커피 체리 구조도</h1><p id="hint">끌어서 돌리고, 이름을 눌러 보세요</p></header>
+<svg id="lines" aria-hidden="true"></svg>
+<div id="tags"></div>
+<div id="count" role="group" aria-label="씨앗 수" hidden><button id="less" aria-label="씨앗 하나 줄이기">−</button><span id="cnt" aria-live="polite"></span><button id="more" aria-label="씨앗 하나 늘리기">+</button></div>
+<button id="flip" aria-pressed="false">홈 방향: 대칭</button>
+<p class="sec" id="sec0">가로 단면 (횡단면)</p><p class="sec" id="sec1">세로 단면 (종단면)</p>
+<p id="wait">체리를 빚고 있습니다</p>
+</section>
+
+<style>
+#wait{position:absolute;inset:0;margin:auto;height:2em;text-align:center;color:var(--soft)}
+#card{grid-row:1/3;grid-column:2;background:var(--deep);padding:26px 24px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+#card h2{font-size:32px}
+#card .sci{margin:4px 0 0;color:var(--gold);font-size:16px}
+#card p{margin:0}
+#card .lab{color:var(--soft);font-size:14px;margin-bottom:2px}
+#card dl{margin:0;display:grid;gap:12px}
+#card dt{color:var(--soft);font-size:14px}
+#card dd{margin:0}
+#names{border-top:1px solid #ffffff2a;padding-top:14px}
+#names ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+#names li span{display:block;color:var(--soft);font-size:13px;line-height:1.3}
+#names b{font-weight:400}#names b:lang(am),#card dd{font-family:'Noto Sans KR','Noto Sans Ethiopic',sans-serif}
+#names small{display:block;color:var(--soft);font-size:13px;margin-top:8px}
+#about{margin-top:auto;align-self:start;text-decoration:underline;text-underline-offset:4px;color:var(--soft);padding:10px 0;min-height:44px;font-size:14px}
+</style>
+<aside id="card" aria-live="polite">
+<div><h2 id="cName"></h2><p class="sci" id="cSci"></p></div>
+<p id="cText"></p>
+<dl id="cFacts"></dl>
+<div id="names"><p class="lab">다른 말로는</p><ul id="cNames"></ul><small>자료에서 확인한 이름만 실었습니다. 빠진 언어는 찾는 대로 더합니다.</small></div>
+<button id="about">자료와 표기</button>
+</aside>
+
+<style>
+#ctl{grid-column:1;background:var(--bg);padding:12px 20px 16px;display:grid;gap:10px;justify-items:center}
+#modes{display:flex;background:var(--deep);border-radius:26px;padding:4px;max-width:100%}
+#modes button{min-height:44px;padding:0 18px;border-radius:22px;white-space:nowrap;font-weight:500}
+#modes button[aria-pressed=true]{background:var(--red);color:#fff}
+#modes span{white-space:pre}#bar[hidden],#kinds[hidden]{display:none!important}
+#kinds{display:flex;gap:8px;height:44px}#kinds button{min-height:44px;padding:0 16px;border-radius:22px;background:var(--deep);white-space:nowrap;font-size:15px}#kinds button[aria-pressed=true]{background:var(--gold);color:#23190a;font-weight:700}
+#bar{display:flex;align-items:center;gap:14px;width:min(560px,100%);height:44px;font-size:14px;color:var(--soft)}
+#bar span{white-space:nowrap}
+#bar[data-off] *{visibility:hidden}
+input[type=range]{flex:1;appearance:none;-webkit-appearance:none;height:44px;background:none;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#d92b3a,#f0a04b,#f0c56b,#b9c7a4)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#d92b3a,#f0a04b,#f0c56b,#b9c7a4)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#f6f3e6;border:0}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#f6f3e6;border:0}
+dialog{background:var(--deep);color:var(--ink);border:0;border-radius:18px;padding:26px;width:min(620px,calc(100vw - 32px));max-height:86vh;overflow:auto}
+dialog::backdrop{background:#04120cb0}
+dialog h2{font-size:26px;margin-bottom:12px}
+dialog h3{font-size:16px;margin:18px 0 4px;color:var(--gold)}
+dialog p,dialog ul{margin:0;font-size:15px}dialog ul{padding-left:1.2em}
+dialog a{color:var(--ink)}
+dialog button{margin-top:20px;min-height:44px;padding:0 22px;border-radius:22px;background:var(--red);color:#fff}
+@media(max-width:860px){
+ #app{grid-template:minmax(0,1fr) auto minmax(0,31%)/minmax(0,1fr)}
+ #card{grid-row:3;grid-column:1;padding:16px 20px;gap:10px}
+ #card h2{font-size:24px;display:inline}#card .sci{display:inline;margin-left:10px;font-size:15px}
+ header{left:16px;top:12px}#ctl{padding:8px 12px;gap:2px}
+}
+@media(max-width:560px){#modes span{display:none}#kinds{gap:6px}#kinds button{padding:0 13px}}
+@media(max-width:480px){#modes button{padding:0 11px;font-size:14px}#tags button{font-size:14px;padding:4px 10px}}
+</style>
+<div id="ctl">
+<div id="modes" role="group" aria-label="보는 방법">
+<button id="m-whole" data-m="whole" aria-pressed="true">온전히</button><button id="m-open" data-m="open">펼치기</button><button id="m-cross" data-m="cross">가로<span> 자르기</span></button><button id="m-long" data-m="long">세로<span> 자르기</span></button><button id="m-both" data-m="both">나란히</button><button id="m-odd" data-m="odd">별난 체리</button>
+</div>
+<div id="kinds" role="group" aria-label="별난 체리 고르기" hidden><button data-k="pea">피베리</button><button data-k="tri">여러 알</button><button data-k="ele">코끼리콩</button><button data-k="emp">빈 콩</button></div>
+<div id="bar"><span id="b0"></span><input id="pos" type="range" min="0" max="1000" value="0" aria-label="조절 막대"><span id="b1"></span></div>
+</div>
+</div>
+
+<dialog id="info" aria-labelledby="infoT">
+<h2 id="infoT">자료와 표기</h2>
+<p>얇은 층이 눈에 보이도록 층의 두께를 실제보다 두껍게 그렸습니다. 색도 층을 구별하기 쉽게 다듬었습니다. 점액질, 파치먼트, 은피는 씨앗을 빙 둘러 감싸지만, 펼친 그림에서는 속이 보이도록 앞쪽을 열어 두었습니다.</p>
+<h3>참고 문헌</h3>
+<ul>
+<li>J. N. Wintgens 엮음, Coffee: Growing, Processing, Sustainable Production (Wiley-VCH, 2004), 1장 The Coffee Plant, 4~5쪽과 16~23쪽: 열매의 단면, 배아, 익는 기간, 별난 콩</li>
+<li><a href="https://www.scielo.br/j/bjpp/a/hsZwcNvkPXHF97CkYgKvfKq/?lang=en">De Castro &amp; Marraccini (2006), 커피 열매 발달</a>: 과육, 파치먼트, 은피의 두께와 은피의 유래</li>
+<li><a href="https://edepot.wur.nl/192247">da Silva, 바헤닝언대학 학위논문, 커피 씨앗의 발아</a>: 센터컷 속을 채우는 층, 배아의 자리</li>
+<li><a href="https://www.scielo.br/j/bjpp/a/zZgRS3Mbwg8KjW8R9bn9X3L/?lang=en">Coffee seed physiology (브라질 식물생리학회지)</a>: 씨앗과 배아의 크기</li>
+<li><a href="https://www.scielo.br/j/brag/a/g883M6vsLkTS7Ld9rTxkpry/abstract/?lang=en">Coffea arabica var. typica의 해부와 발달</a>: 씨방의 구조, 배아의 자리</li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8814275">J Food Sci Technol 59(2), 2022, 431쪽 그림 1</a>: 횡단면과 종단면. 선 그림은 Wintgens의 그림 1.1과 같은 것입니다</li>
+<li><a href="https://doi.org/10.3390/foods11121672">Production of Coffee Cherry Spirits, Foods 11, 1672, 그림 2</a>: 품종별 실물 단면, 홈이 말린 모양</li>
+<li><a href="https://stir-tea-coffee.com/features/one-cherry-seven-seeds/">One cherry, seven seeds, STiR Coffee and Tea</a>: 일곱 알 아라비카, 밑씨의 배열</li>
+<li><a href="https://doi.org/10.5962/bhl.title.140130">P. J. S. Cramer (1913), 네덜란드령 동인도 커피의 변이에 관한 자료</a>, 197쪽부터: 여러 알 체리의 씨앗 수와 빈 씨앗</li>
+<li><a href="https://sbicafe.ufv.br/items/d06aeccb-623a-4ce0-b4c2-b8f81487ab75">A. J. T. Mendes (1942), 아라비카의 배와 배젖 발달</a>: 외배유가 주피에서 생기는 과정</li>
+</ul>
+
+<h3>여러 나라 말 이름</h3>
+<ul>
+<li>암하라어: <a href="https://faolex.fao.org/docs/pdf/eth183197.pdf">에티오피아 연방 관보, 커피 유통과 품질 관리 법령 1051/2017호</a>. 점액질과 파치먼트는 법령의 문장에서 낱말만 떼어 옮겼습니다</li>
+<li>프랑스어, 영어: <a href="https://standards.iteh.ai/catalog/standards/sist/93403893-391d-4832-b8af-ef2d4d04a5e8/sist-iso-3509-2011">ISO 3509 커피 용어</a>, <a href="https://agritrop.cirad.fr/567958/1/document_567958.pdf">CIRAD 논문</a>, <a href="https://www.hotellerie-restauration.ac-versailles.fr/cafeologie/diaporama/cerise_cafe_vert.pdf">베르사유 교육청 자료</a></li>
+<li>포르투갈어: <a href="http://www.sapc.embrapa.br/arquivos/consorcio/publicacoes_tecnicas/livro_colheita_preparo.pdf">브라질 Embrapa 커피 연구 컨소시엄, 수확과 가공 안내서</a></li>
+<li>스페인어: <a href="https://revista.coffeemedia.com.co/2017/02/26/estructura-del-fruto-del-cafe/">Coffee Media (콜롬비아)</a>, 멕시코주립대 학위논문</li>
+<li>이탈리아어: <a href="https://www.openstarts.units.it/server/api/core/bitstreams/468c154f-a5e7-4d08-b527-c3ff40018acf/content">트리에스테 대학 학위논문</a></li>
+<li>일본어, 중국어: 커피 전문 매체 여러 곳에서 함께 쓰는 말</li>
+</ul>
+<h3>만든 이</h3>
+<p>무대 설계 및 디자인: MJ 머리굴리기 연구소 (MJ × Claude)<br>웹 테크놀로지: MC 기술팀<br>3D: three.js (MIT) · 글꼴: Hahmlet, Noto Sans KR, Noto Sans Ethiopic (SIL OFL)</p>
+<p style="margin-top:12px;color:var(--soft)">감수: MJ Coffee Science. 잘못된 곳을 찾으시면 <a href="https://mjcoffeescience.tistory.com/">블로그</a>에 알려 주세요.</p>
+<button id="close">닫기</button>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+/* ───────── 1. 부위 자료. 나라별 이름은 names에 {언어코드: 이름}으로 더하면 카드에 바로 나타난다 ───────── */
+const LANG={hanja:'한자',en:'영어',es:'스페인어',pt:'포르투갈어',fr:'프랑스어',it:'이탈리아어',ja:'일본어',zh:'중국어',am:'암하라어 (에티오피아)',om:'오로모어 (에티오피아)'};
+const PARTS={
+ cherry:{n:'커피 체리',sci:'핵과 · drupe',t:'커피나무의 열매입니다. 버찌처럼 단단한 속껍질이 씨앗을 감싼 핵과이고, 보통 씨앗 두 알이 마주 보고 들어 있습니다.',f:{'커피의 고향 말로':'에티오피아 법령에서는 잘 익어 갓 딴 체리를 ቀይ እሸት ቡና (케이 에셰트 부나), 통째로 말린 체리를 ጀንፈል ቡና (젠펠 부나)라고 정해 부릅니다. ቡና (부나)가 커피입니다.'},names:{"en": "coffee cherry, berry", "es": "cereza, café cereza", "pt": "cereja, fruto do café", "fr": "cerise de café", "it": "ciliegia, drupa", "ja": "コーヒーチェリー", "zh": "咖啡果", "am": "ቀይ እሸት ቡና", "om": "buna (커피)"}},
+ exo:{n:'겉껍질',sci:'외과피 · exocarp',t:'열매의 가장 바깥을 감싼 얇은 껍질입니다. 익으면서 초록에서 빨강으로 바뀌고, 품종에 따라 노랗게 익기도 합니다.',f:{'익기까지':'꽃이 핀 뒤 아라비카는 6~9개월, 로부스타는 9~11개월이 걸립니다.','가공에서는':'펄핑할 때 과육과 함께 벗겨집니다.'},names:{"hanja": "外果皮", "en": "outer skin", "es": "cáscara, epicarpio", "pt": "casca", "fr": "peau, exocarpe", "it": "buccia", "ja": "外皮", "zh": "外果皮"}},
+ meso:{n:'과육',sci:'중과피 · mesocarp',t:'당분과 물이 많은 살입니다. 두 씨앗 사이도 이 조직이 얇게 메우고 있습니다.',f:{'실제 두께':'안쪽 점액질까지 합쳐 약 0.5~2 mm','가공에서는':'말린 껍질과 과육을 우려 마시는 차가 카스카라입니다.'},names:{"hanja": "中果皮 · 果肉", "en": "pulp, flesh", "es": "pulpa", "pt": "polpa", "fr": "pulpe", "it": "polpa", "ja": "果肉", "zh": "果肉"}},
+ muc:{n:'점액질',sci:'중과피의 안쪽 부분 · mucilage',t:'파치먼트에 끈끈하게 달라붙은 미끄러운 층입니다. 펙틴과 당분이 많아 펙틴층이라고도 합니다.',f:{'가공에서는':'워시드는 발효시켜 씻어 내고, 허니는 남긴 채 말립니다.'},names:{"hanja": "粘液質", "en": "mucilage", "es": "mucílago, baba", "pt": "mucilagem", "fr": "mucilage", "it": "mucillagine", "ja": "ミューシレージ, 粘液質", "zh": "果胶层", "am": "ልጋግ (ləgag)"}},
+ endo:{n:'파치먼트',sci:'내과피 · endocarp',t:'씨앗을 한 알씩 따로 감싼 단단한 껍질입니다. 마르면 양피지처럼 바삭해집니다. 센터컷 안쪽으로도 접혀 들어갑니다.',f:{'실제 두께':'약 0.1~0.15 mm','가공에서는':'생두를 내보내기 전 탈곡할 때 벗깁니다.'},names:{"hanja": "內果皮", "en": "parchment, hull", "es": "pergamino", "pt": "pergaminho", "fr": "parche", "it": "pergamino", "ja": "パーチメント, 内果皮", "zh": "羊皮纸, 内果皮", "am": "ገለፈት (gäläfät)"}},
+ silver:{n:'은피',sci:'실버스킨 · silverskin',t:'생두에 밀착한 아주 얇은 막입니다. 씨앗이 자랄 때 배젖을 둘러싸던 외배유(perisperm)가 얇게 남은 것입니다. 외배유는 밑씨의 껍질인 주피에서 생긴다는 설명과, 그 안쪽의 주심에서 생긴다는 설명이 있습니다.',f:{'실제 두께':'약 0.07 mm','로스팅에서는':'떨어져 나와 체프가 됩니다.'},names:{"hanja": "銀皮", "en": "silverskin", "es": "película plateada", "pt": "película prateada", "fr": "pellicule argentée", "it": "pellicola argentea", "ja": "シルバースキン, 銀皮", "zh": "银皮"}},
+ seed:{n:'씨앗',sci:'종자 · seed',t:'열매 속에 마주 보고 들어앉은 씨앗입니다. 은피, 배젖, 배아로 이루어져 있습니다. 커피콩이라고 부르지만 콩이 아니라 씨앗입니다.',f:{'달라지는 이름':'가공해 말리고 껍질을 벗기면 생두, 볶으면 원두라고 부릅니다.','씨앗 크기':'평균 길이 약 10 mm, 너비 약 6 mm. 아라비카에서 길이 10~18 mm로 잰 자료도 있습니다.'},names:{"hanja": "種子", "en": "seed, bean", "es": "semilla, grano", "pt": "semente, grão", "fr": "graine, grain", "it": "seme, chicco", "ja": "種子", "zh": "种子"}},
+ endosp:{n:'배젖',sci:'배유 · endosperm',t:'싹이 틀 때 쓸 양분을 모아 둔 단단한 조직입니다. 씨앗의 대부분을 차지합니다. 생두를 볶을 때 맛과 향이 만들어지는 곳도 주로 여기입니다.',f:{'모양':'얇은 판이 안으로 말린 듯 접혀 있고, 그 입구가 센터컷입니다.'},names:{"hanja": "胚乳", "en": "endosperm", "es": "endospermo", "pt": "endosperma", "fr": "albumen", "it": "endosperma", "ja": "胚乳", "zh": "胚乳"}},
+ cut:{n:'센터컷',sci:'세로 홈 · center cut',t:'평평한 면에 난 홈입니다. 겉에만 그어진 줄이 아니라, 배젖이 안으로 말리면서 생긴 깊은 주름의 입구입니다.',f:{'말린 방향':'두 씨앗의 홈은 거울처럼 대칭으로 말리기도 하고, 서로 엇갈려 말리기도 합니다.','홈 속에는':'은피와 파치먼트가 함께 접혀 들어가 있습니다.','로스팅에서는':'주름 속에 남은 은피가 센터컷에 밝은 줄로 보입니다.'},names:{"en": "center cut", "es": "surco, hendidura", "pt": "corte central", "fr": "sillon", "it": "solco centrale", "ja": "センターカット", "zh": "中线"}},
+ embryo:{n:'배아',sci:'씨눈 · embryo',t:'싹이 되어 자라날 부분입니다. 하트 모양의 떡잎 두 장과, 줄기와 뿌리가 될 긴 배축으로 되어 있습니다. 열매자루 쪽 끝, 볼록한 면 가까이에 숨어 있습니다.',f:{'실제 크기':'길이 3~4 mm'},names:{"hanja": "胚", "en": "embryo", "es": "embrión", "pt": "embrião", "fr": "embryon", "ja": "胚", "zh": "胚"}},
+ disc:{n:'배꼽',sci:'화반 · disc',t:'꽃이 지고 남은 자국입니다. 암술대가 붙어 있던 자리로, 열매자루의 반대쪽 끝에 동그랗게 남습니다.',f:{},names:{"en": "disc", "pt": "coroa"}},
+ stalk:{n:'열매자루',sci:'과병 · pedicel',t:'열매를 가지에 이어 주는 짧은 자루입니다. 물과 양분이 이 길로 들어옵니다.',f:{},names:{"en": "stalk", "pt": "pedúnculo", "fr": "pédoncule"}}
+};
+
+/* ───────── 2. 열매의 모양을 정하는 식. 겉모양과 단면이 모두 이 식 하나에서 나온다 (단위 mm, y축 = 자루에서 배꼽) ───────── */
+const R=[7.8,8.5,6.9], SKIN=.35, LV={silver:.17,endo:.5,muc:1.05}, X0=1.35;
+const ell=(x,y,z,a,b,c)=>{const k0=Math.hypot(x/a,y/b,z/c),k1=Math.hypot(x/a/a,y/b/b,z/c/c);return k0*(k0-1)/Math.max(k1,1e-4)};
+const smax=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.max(a,b)+h*h*k/4};
+const sdSeed=(x,y,z)=>smax(ell(x-1,y,z,4.3,5.8,4.4),X0-x,.9);
+const foldPts=new THREE.CatmullRomCurve3([[-.5,0],[.5,-.35],[1.35,-1.15],[2.2,-1.35],[2.7,-.6],[2.75,.6],[2.35,1.75],[1.6,2.45]].map(p=>new THREE.Vector3(p[0],p[1],0))).getPoints(20);
+function fold(x,y,z){const s=Math.sqrt(Math.max(1-(y/5.4)**2,0));if(s<.2)return[9,0];const px=(x-X0)/s,pz=z/s;let d=1e9,t=0;
+ for(let i=0;i<20;i++){const a=foldPts[i],b=foldPts[i+1],vx=b.x-a.x,vy=b.y-a.y,h=Math.min(1,Math.max(0,((px-a.x)*vx+(pz-a.y)*vy)/(vx*vx+vy*vy))),q=Math.hypot(px-a.x-vx*h,pz-a.y-vy*h);if(q<d){d=q;t=(i+h)/20}}
+ return[d*s,t]}
+const A=[3.32,-4.5,0],B=[4.68,-2,0];
+const embR=h=>.13+.11*Math.exp(-(((h-.25)/.27)**2))+.05*Math.exp(-(((h-.82)/.14)**2));
+function emb(x,y,z){const v=B.map((b,i)=>b-A[i]),w=[x-A[0],y-A[1],z],h=Math.min(1,Math.max(0,(w[0]*v[0]+w[1]*v[1])/(v[0]**2+v[1]**2))),wide=1+3.4*Math.exp(-(((h-.82)/.15)**2));return Math.hypot(w[0]-v[0]*h,w[1]-v[1]*h,z/wide)-embR(h)}
+const stalkR=y=>.95+.75*Math.exp((-8.3-y<0?0:-(-8.3-y))*1.6);
+let mirror=true;
+let kind='pea',seeds=3;const KN={pea:1,tri:2,ele:3,emp:4};
+function oddAt(x,y,z,k,e){
+ let s,d=9,t=0,x0=0;
+ if(k===1){if(ell(x-5.9,y,z,.24,3,2.1)<0)return'abort';if(ell(x-5.9,y,z,.24,3,2.1)<.22)return'endo';s=ell(x+.75,y,z,5,5.9,4.75);[d,t]=fold((4.25-x)/1.3+X0,y/1.3,-z/1.3);d*=1.3}
+ else if(k===2){const w=2*Math.PI/seeds,a=-Math.round(Math.atan2(z,x)/w)*w,c=Math.cos(a),n=Math.sin(a),u=x*c-z*n,v=x*n+z*c,m=1-(seeds-3)*.08,g=.72*(3/seeds)**.8,sh=Math.sin(w/2);s=smax(e+1.35+1.05*m,Math.abs(v)*Math.cos(w/2)-u*sh+1.2*m,.9*m)/m;[d,t]=fold((u-1.2*m/sh-g)/g+X0,y/5.9*5.4*.8,v/g);d*=.72}
+ else{s=sdSeed(x,y,z);if(k===3){const r=nest(x,z);d=Math.min(Math.abs(r-1.25),Math.abs(r-2.5));t=.9}}
+ if(s>LV.muc)return'meso';if(s>LV.endo)return'muc';if(s>LV.silver)return'endo';if(s>0)return k!==3&&d<.09+.33*Math.exp(-((t/.17)**2))?'cut':'silver';
+ if(k===4)return residue(x,y,z)<0?'resid':'void';
+ if(d<.09+.33*Math.exp(-((t/.17)**2)))return k===3?'silver':'cut';return'endosp'}
+const nest=(x,z)=>Math.hypot(x-1.5,(z+.3)*.8)+.16*Math.sin(z*1.3+x),residue=(x,y,z)=>ell(x-2.9,y,z-.2,.95,3,1.9)+.16*Math.sin(z*4+x*3);
+function partAt(x,y,z,k=0){
+ const e=ell(x,y,z,...R);
+ if(e>0)return y<-7&&y>-12.5&&Math.hypot(x,z)<stalkR(y)?'stalk':null;
+ if(e>-SKIN)return'exo';if(k===1||k===2||(k>2&&x>0))return oddAt(x,y,z,k,e);
+ if(x<0){x=-x;if(!mirror)z=-z}
+ const s=sdSeed(x,y,z),[d,t]=fold(x,y,z),w=.09+.33*Math.exp(-((t/.17)**2));
+ if(s>LV.muc)return'meso';if(s>LV.endo)return'muc';if(s>LV.silver)return'endo';
+ if(d<w)return'cut';if(s>0)return'silver';
+ return emb(x,y,z)<0?'embryo':'endosp'}
+Object.assign(PARTS,{
+ 'k-pea':{n:'피베리',sci:'한 알 체리 · monospermy',t:'두 씨앗 가운데 하나가 제대로 자라지 못하고, 남은 하나가 자리를 다 차지해 둥글게 자란 것입니다. 가루받이가 부실해 밑씨 하나가 자라지 못할 때 주로 생깁니다.',f:{'얼마나 나오나':'보통 수확의 10~30%, 많게는 50%가 넘기도 합니다 (Wintgens).','품질은':'보통 콩보다 낫지도 못하지도 않지만, 따로 골라 특별 등급으로 파는 곳도 있습니다.'},names:{"en": "peaberry", "es": "caracolillo", "fr": "caracoli", "it": "caracolito, perla"}},
+ 'k-tri':{n:'여러 알 체리',sci:'다종자성 · polyspermy',t:'씨방의 방이 셋 이상이고 방마다 씨앗이 하나씩 든 것입니다. 세 알이면 맞닿은 면이 둘이라 세모꼴 콩이 됩니다. 은피도 파치먼트도 저마다 따로 있습니다.',f:{'얼마나 많이':'옛 자바 농장의 기록으로는 흔히 세 알, 더러 네 알이나 여섯 알입니다 (Cramer, 1913). 메나도 커피는 여섯에서 여덟 알이 들기도 하고 (Wintgens), 브라질에는 평균 일곱 알이라 일곱 알 아라비카라고 부르는 것도 있습니다.','속은 비기 쉽다':'씨앗이 많이 든 열매일수록 빈 씨앗이 많습니다. 열일곱 알이 들었지만 모두 비어 있던 열매도 있었습니다 (Cramer).','그림에 대해':'네 알부터는 단면 자료를 찾지 못해, 밑씨가 둥글게 돌려난다는 기록을 따라 그렸습니다.'},names:{en:'triangular bean'}},
+ 'k-ele':{n:'코끼리콩',sci:'다배성 · polyembryony',t:'한 방 안에서 씨앗이 둘 이상 자라 서로 포개진 것입니다. 은피는 저마다 두르지만 파치먼트는 하나를 함께 씁니다. 그래서 겉보기에는 커다란 한 알입니다.',f:{'가공에서는':'펄핑과 탈곡 때 조각조각 갈라지기 쉽습니다.','이름에 대해':'배아가 여럿이라는 뜻의 다배성으로 부르지만, 실은 한 방에 씨앗이 여럿인 것이라는 연구도 있습니다.'},names:{en:'elephant bean'}},
+ 'k-emp':{n:'빈 콩',sci:'바노 · empty bean, vano',t:'파치먼트는 멀쩡한데 그 속의 배젖이 제대로 자라지 못한 것입니다. 한쪽만 비기도 하고 두 쪽이 다 비기도 합니다.',f:{'까닭은':'유전 때문일 수도 있고, 나무의 생리 때문일 수도 있습니다.'},names:{en:'empty bean, floater',es:'vano'}}});
+const f=n=>n.toFixed(4);
+const GL=`
+float ell(vec3 p,vec3 r){float a=length(p/r),b=length(p/(r*r));return a*(a-1.)/max(b,1e-4);}
+float smx(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return max(a,b)+h*h*k*.25;}
+const vec2 FP[21]=vec2[21](${foldPts.map(p=>`vec2(${f(p.x)},${f(p.y)})`).join(',')});
+vec2 fold(vec3 q){float s=sqrt(max(1.-q.y*q.y/29.16,0.));if(s<.2)return vec2(9.,0.);vec2 p=vec2(q.x-${f(X0)},q.z)/s;float d=1e9,t=0.;
+ for(int i=0;i<20;i++){vec2 a=FP[i],v=FP[i+1]-a;float h=clamp(dot(p-a,v)/dot(v,v),0.,1.);float m=length(p-a-v*h);if(m<d){d=m;t=(float(i)+h)/20.;}}return vec2(d*s,t);}
+float emb(vec3 p){vec3 a=vec3(${A.map(f)}),v=vec3(${B.map(f)})-a,w=p-a;float h=clamp(dot(w.xy,v.xy)/dot(v.xy,v.xy),0.,1.);float k=1.+3.4*exp(-pow((h-.82)/.15,2.));return length(vec3(w.xy-v.xy*h,p.z/k))-(.13+.11*exp(-pow((h-.25)/.27,2.))+.05*exp(-pow((h-.82)/.14,2.)));}
+`;
+const NOISE=`
+float hh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fb(vec3 p){return ns(p)*.6+ns(p*2.3+7.)*.4;}
+`;
+
+/* ───────── 3. 화면과 빛 ───────── */
+const $=i=>document.getElementById(i),stage=$('stage'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),C=h=>new THREE.Color(h).convertSRGBToLinear();
+let gl;try{gl=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){$('wait').textContent='이 브라우저에서는 3D 화면을 열 수 없습니다. 부위 설명은 아래 이름으로 볼 수 있습니다.'}
+let sel='exo';
+function card(id){sel=id;const p=PARTS[id];$('cName').textContent=p.n;$('cSci').textContent=p.sci;$('cText').textContent=p.t;
+ $('cFacts').innerHTML=Object.entries(p.f).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+ $('cNames').innerHTML=Object.keys(LANG).filter(k=>p.names[k]).map(k=>`<li><span>${LANG[k]}</span><b lang="${k==='hanja'?'ko':k==='zh'?'zh-Hans':k}">${p.names[k]}</b></li>`).join('');$('card').scrollTop=0}
+card('cherry');
+$('about').onclick=()=>$('info').showModal();$('close').onclick=()=>$('info').close();
+if(gl){
+gl.outputEncoding=THREE.sRGBEncoding;gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=.98;gl.localClippingEnabled=true;
+gl.setPixelRatio(Math.min(devicePixelRatio||1,2));stage.prepend(gl.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,1,300),root=new THREE.Group();scene.add(root);
+{ // 스튜디오 조명판: 젖은 표면에 비칠 창문 모양의 빛
+ const s=new THREE.Scene(),pm=new THREE.PMREMGenerator(gl);s.background=new THREE.Color(.16,.2,.17);
+ const pl=(x,y,z,w,h,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(i,i*.97,i*.9),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};
+ pl(-6,6,7,5,6,9);pl(8,3,5,2.2,7,5);pl(0,9,-2,8,4,4);pl(-3,-7,3,9,4,.9);pl(3,2,-9,6,5,3);
+ scene.environment=pm.fromScene(s,.03).texture}
+const key=new THREE.DirectionalLight(0xfff3dd,1.5);key.position.set(-20,34,40);scene.add(key);
+const ctl=new THREE.OrbitControls(cam,gl.domElement);ctl.enablePan=false;ctl.enableDamping=!calm;ctl.minDistance=26;ctl.maxDistance=90;
+if(new URLSearchParams(location.search).has('embed')){ctl.enableZoom=false;gl.domElement.style.touchAction='pan-y'} // 블로그 글 속: 세로로 밀면 글이 내려가고, 가로로 밀면 체리가 돈다
+
+/* ───────── 4. 재질 ───────── */
+const mats=[],clip=new THREE.Plane(V(0,-1,0),0);
+function mat(part,o){
+ const m=new THREE.MeshPhysicalMaterial({color:C(o.c),roughness:o.r??.5,clearcoat:o.cc??0,clearcoatRoughness:o.cr??.2,side:2,transparent:!!o.op,opacity:o.op??1,depthWrite:!o.op||o.op>.6,envMapIntensity:o.e??.8,clippingPlanes:o.clip?[clip]:null});
+ const u={uF:{value:o.f??3},uB:{value:o.b??.1},uC2:{value:C(o.c2??o.c)},uDim:{value:0},uSkin:{value:+(o.skin||0)},uSel:{value:-1}};m.userData={u,part};mats.push(m);
+ m.customProgramCacheKey=()=>o.cap?'cap':'part';
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>',o.cap?'#include <begin_vertex>\nvP=((modelMatrix*vec4(position,1.)).xyz-uO)/uS;':'#include <begin_vertex>\nvP=position;');
+  if(o.cap){s.uniforms.uS=uS;s.uniforms.uO={value:root.position};s.uniforms.uMir=uMir;s.uniforms.uKind=uKind;s.uniforms.uN=uN;s.vertexShader='uniform float uS;uniform vec3 uO;\n'+s.vertexShader}
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vP;uniform float uF,uB,uDim,uSkin,uSel;uniform vec3 uC2;uniform mat3 normalMatrix;'+NOISE+(o.cap?GL+CAPF:''))
+  .replace('#include <color_fragment>',o.cap?'float bmp=1.;diffuseColor.rgb=capColor(vP,bmp);':`float bmp=1.;float n0=fb(vP*uF*.35);diffuseColor.rgb=mix(diffuseColor.rgb,uC2,smoothstep(.3,.75,n0));
+   if(uSkin>1.5){float zz=vP.z-.16*sin(vP.y*.75);float g=smoothstep(2.75,2.45,vP.x)*exp(-pow(zz/.3,2.))*smoothstep(5.5,4.6,abs(vP.y));
+    diffuseColor.rgb*=1.-(uSkin>2.5?.45:.9)*g;}
+   else if(uSkin>.5){float sp=smoothstep(.86,.93,ns(vP*3.7));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.13,.06),sp*.3);
+    float r=length(vP.xz);if(vP.y>7.){float k=smoothstep(1.25,.5,r);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.1,.045,.02),k);}
+    if(vP.y<-7.)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.35,.22,.05),smoothstep(3.,1.5,r)*.7);}
+   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.32+vec3(.01,.03,.02),uDim);`)
+  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+   {vec3 q=vP*uF;float e=.12,h=fb(q);vec3 g=vec3(fb(q+vec3(e,0,0))-h,fb(q+vec3(0,e,0))-h,fb(q+vec3(0,0,e))-h)/e;normal=normalize(normal-normalMatrix*g*uB*bmp*(gl_FrontFacing?1.:1.));}`)};
+ return m}
+const uS={value:1};
+const COL={exo:'#8d0a1c',meso:'#c9402a',muc:'#e08a24',endo:'#d9b878',silver:'#eeeee6',seed:'#8b9c6c',embryo:'#e9b93f',stalk:'#6f8c3a'},IDS=['exo','meso','muc','endo','silver','endosp','cut','embryo','stalk'];
+const vc=k=>{const c=C(COL[k]);return`vec3(${f(c.r)},${f(c.g)},${f(c.b)})`};
+const uMir={value:1},uKind={value:0},uN={value:3};
+const CAPF=`
+uniform float uMir,uKind,uN;
+float pick(float id){return uSel<0.?1.:(abs(uSel-id)<.5?1.:0.);}
+vec3 capColor(vec3 p,out float bmp){
+ float e=ell(p,vec3(${R.map(f)}));float stR=.95+.75*exp(-max(0.,-8.3-p.y)*1.6);
+ bool st=e>0.&&p.y<-7.&&p.y>-12.5&&length(p.xz)<stR;
+ if(e>0.&&!st)discard;
+ vec3 q=p.x<0.?vec3(-p.x,p.y,uMir>.5?p.z:-p.z):p;
+ float s=ell(q-vec3(1.,0.,0.),vec3(4.3,5.8,4.4));s=smx(s,${f(X0)}-q.x,.9);
+ vec2 fo;float ab=9.,vd=0.;
+ if(uKind>.5&&uKind<1.5){ab=ell(p-vec3(5.9,0.,0.),vec3(.24,3.,2.1));s=ell(p+vec3(.75,0.,0.),vec3(5.,5.9,4.75));fo=fold(vec3((4.25-p.x)/1.3+1.35,p.y/1.3,-p.z/1.3));fo.x*=1.3;}
+ else if(uKind>1.5&&uKind<2.5){float wd=6.2831853/uN,a=-floor(atan(p.z,p.x)/wd+.5)*wd,mm=1.-(uN-3.)*.08,g=.72*pow(3./uN,.8),sh=sin(wd*.5);vec2 u=vec2(p.x*cos(a)-p.z*sin(a),p.x*sin(a)+p.z*cos(a));s=smx(e+1.35+1.05*mm,abs(u.y)*cos(wd*.5)-u.x*sh+1.2*mm,.9*mm)/mm;fo=fold(vec3((u.x-1.2*mm/sh-g)/g+1.35,p.y*.73,u.y/g));fo.x*=.72;}
+ else if(uKind>2.5&&p.x>0.){if(uKind<3.5){float r=length(vec2(p.x-1.5,(p.z+.3)*.8))+.16*sin(p.z*1.3+p.x);fo=vec2(min(abs(r-1.25),abs(r-2.5)),.9);}else{fo=vec2(9.,.9);vd=1.;}}
+ else fo=fold(q);float w=.09+.33*exp(-pow(fo.y/.17,2.));float a=max(length(fwidth(p)),.004)*.7;
+ float n=fb(p*2.2),n2=fb(p*7.);
+ #define IN(d) (1.-smoothstep(-a,a,d))
+ vec3 c=${vc('exo')};float m=pick(0.);bmp=.5;float k;
+ k=IN(e+${f(SKIN)});c=mix(c,mix(${vc('meso')},vec3(.62,.05,.03),smoothstep(-1.7,-.35,e)*.75)*(.8+.4*n),k);m=mix(m,pick(1.),k);bmp=mix(bmp,1.6,k);
+ k=IN(s-${f(LV.muc)});c=mix(c,${vc('muc')}*(.82+.36*n),k);m=mix(m,pick(2.),k);bmp=mix(bmp,.9,k);
+ k=IN(s-${f(LV.endo)});c=mix(c,${vc('endo')}*(.85+.2*n2),k);m=mix(m,pick(3.),k);bmp=mix(bmp,.4,k);
+ k=IN(s-${f(LV.silver)});c=mix(c,${vc('silver')}*.92,k);m=mix(m,pick(4.),k);
+ k=IN(s);vec3 g=${vc('seed')}*(.86+.24*n2)*mix(1.18,.86,smoothstep(-.2,-1.6,s));g*=1.-.2*exp(-pow((-s-fo.x)/.16,2.))*smoothstep(.45,.8,-s);c=mix(c,g,k);m=mix(m,pick(5.),k);
+ if(vd>.5){float rs=ell(p-vec3(2.9,0.,.2),vec3(.95,3.,1.9))+.16*sin(p.z*4.+p.x*3.);k=IN(s);c=mix(c,mix(vec3(.05,.022,.012),vec3(.16,.08,.04),smoothstep(-1.4,0.,s)),k);k=IN(rs);c=mix(c,vec3(.42,.30,.15)*(.6+.7*n2),k);}
+ float em=uKind>.5&&uKind<2.5?9.:emb(q);k=IN(em)*IN(s)*(1.-vd);c=mix(c,${vc('embryo')},k);m=mix(m,pick(7.),k);
+ float cz=uSel>5.5&&uSel<6.5?1.:0.;
+ k=IN(fo.x-w)*IN(s-${f(LV.silver)});c=mix(c,${vc('silver')}*.9,k);m=mix(m,uSel<0.?1.:(cz>.5||abs(uSel-4.)<.5?1.:0.),k);
+ k=IN(fo.x-w*(.66-1.5*fo.y))*IN(s-${f(LV.silver)});c=mix(c,${vc('endo')}*.8,k);m=mix(m,uSel<0.?1.:(cz>.5||abs(uSel-3.)<.5?1.:0.),k);
+ float ln=smoothstep(.035,.0,abs(fo.x-w))*IN(s);c*=1.-.45*ln;c*=1.-.35*smoothstep(.04,0.,abs(s-${f(LV.endo)}))-.3*smoothstep(.04,0.,abs(s));
+ if(ab<8.){k=IN(ab-.22);c=mix(c,vec3(.62,.42,.17),k);k=IN(ab);c=mix(c,vec3(.13,.065,.03),k);}
+ if(st){c=${vc('stalk')}*(.8+.4*n);c=mix(c,vec3(.5,.55,.2),1.-smoothstep(.25,.4,length(p.xz)));m=pick(8.);}
+ return mix(c*.3+vec3(.01,.03,.02),c,m);}
+`;
+
+/* ───────── 5. 모양 빚기: 볼록한 쪽(+x)에서 시작해 평평한 쪽으로 감싸 오는 껍질 ───────── */
+function grid(fn,na,np,amax){const pos=[],idx=[];
+ for(let i=0;i<=na;i++)for(let j=0;j<=np;j++){const ph=j/np*Math.PI*2;pos.push(...fn(i/na*amax(ph),ph))}
+ for(let i=0;i<na;i++)for(let j=0;j<np;j++){const a=i*(np+1)+j,b=a+np+1;idx.push(a,b,a+1,b,b+1,a+1)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+ const n=g.attributes.normal;for(let i=0;i<=na;i++){const a=i*(np+1),b=a+np,v=V(n.getX(a)+n.getX(b),n.getY(a)+n.getY(b),n.getZ(a)+n.getZ(b)).normalize();n.setXYZ(a,v.x,v.y,v.z);n.setXYZ(b,v.x,v.y,v.z)}
+ return g}
+function ring(f1,f2,np,amax){const pos=[],idx=[];for(let j=0;j<=np;j++){const ph=j/np*Math.PI*2,a=amax(ph);pos.push(...f1(a,ph),...f2(a,ph));if(j<np)idx.push(2*j,2*j+1,2*j+2,2*j+1,2*j+3,2*j+2)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g}
+const half=(a,b,c,wob=0)=>(al,ph)=>{const s=Math.sin(al),k=1+wob*Math.sin(ph*9+al*7)*Math.sin(al*11+ph*3);return[a*k*Math.cos(al),b*k*s*Math.cos(ph),c*k*s*Math.sin(ph)]};
+const around=(lv,gr=0,wob=0)=>(al,ph)=>{const s=Math.sin(al),d=V(Math.cos(al),s*Math.cos(ph)*1.3,s*Math.sin(ph)).normalize();let lo=0,hi=11;
+ for(let i=0;i<26;i++){const m=(lo+hi)/2;sdSeed(3+d.x*m,d.y*m,d.z*m)<lv?lo=m:hi=m}
+ lo*=1+wob*Math.sin(ph*7+al*5)*Math.sin(al*9-ph*4);let x=3+d.x*lo,y=d.y*lo,z=d.z*lo;
+ if(gr&&x<2.6){const tp=Math.max(0,1-(y/5.3)**4),zz=z-.16*Math.sin(y*.75);x+=gr*Math.exp(-((zz/.3)**2))*tp*Math.min(1,(2.6-x)/.6)-gr*.12*Math.exp(-(((Math.abs(zz)-.7)/.45)**2))*tp}
+ return[x,y,z]};
+const objs=[],meshes=[];
+const mesh=(g,m,p)=>{const o=new THREE.Mesh(g,m);o.userData.part=p;meshes.push(o);return o};
+function shell(p,fo,fi,am,mo,mi,na=70,np=200){const g=new THREE.Group();g.add(mesh(grid(fi,na,np,am),mi,p),mesh(ring(fo,fi,np,am),mi,p),mesh(grid(fo,na,np,am),mo,p));return g}
+const h90=()=>Math.PI/2,win=(b,j)=>ph=>b+j*(Math.sin(ph*5+1)*.5+Math.sin(ph*11)*.3+Math.sin(ph*23)*.2);
+const E=d=>R.map(r=>r-d);
+const skinO={c:COL.exo,c2:'#7a0818',r:.34,cc:1,cr:.12,f:9,b:.03,skin:1},M={
+ skin:()=>mat('exo',skinO),skinIn:()=>mat('exo',{c:'#c93326',c2:'#a01f20',r:.4,cc:.7,f:3,b:.07}),
+ pulp:()=>mat('meso',{c:'#cf3a22',c2:'#e2682f',r:.3,cc:1,cr:.12,f:1.8,b:.14}),
+ muc:()=>mat('muc',{c:'#f2b45c',c2:'#e08a24',r:.08,cc:1,cr:.03,f:.9,b:.16,op:.62}),
+ endo:()=>mat('endo',{c:'#dcb468',c2:'#c2924a',r:.6,f:1.7,b:.13}),
+ silver:()=>mat('silver',{c:'#f7f8f2',c2:'#dfe5da',r:.22,cc:.8,f:1.6,b:.12,op:.5}),
+ seed:()=>mat('seed',{c:'#87986a',c2:'#9dab80',r:.55,cc:.15,cr:.5,f:2.4,b:.06,skin:2})};
+const L=new THREE.Group(),Rt=new THREE.Group();
+const add=(id,g,x,th)=>{objs.push({id,g,x,th});root.add(g)};
+const open=ph=>win(1.98,.07)(ph);
+add('exo',shell('exo',half(...R),half(...E(SKIN)),h90,M.skin(),M.skinIn()),-30,1);
+add('meso',shell('meso',half(...E(SKIN+.02),.004),half(6.4,6.9,5.5,.012),h90,M.pulp(),M.pulp()),-18.8,1);
+add('muc',shell('muc',around(LV.muc,0,.008),around(LV.endo+.05,0,.006),open,M.muc(),M.muc()),-8.5,1);
+add('endo',shell('endo',around(LV.endo,0,.005),around(LV.endo-.14,0,.005),win(2.02,.1),M.endo(),M.endo()),-1,1);
+add('silver',shell('silver',around(LV.silver,0,.004),around(LV.silver-.06,0,.004),win(2.0,.13),M.silver(),M.silver()),6,1);
+const bean=mesh(grid(around(0,.85),150,280,()=>Math.PI),M.seed(),'seed');{const g=new THREE.Group();g.add(bean);add('seed',g,14.5,1)}
+// 다른 반쪽: 파치먼트에 싸인 씨앗이 제자리에 있는 모습
+const twin=new THREE.Group();twin.add(shell('exo',half(...R),half(...E(SKIN)),h90,M.skin(),M.skinIn()),shell('meso',half(...E(SKIN+.02)),half(6.4,6.9,5.5,.012),h90,M.pulp(),M.pulp()),mesh(grid(around(LV.endo,.45),110,220,()=>Math.PI),mat('endo',{c:'#dfb468',c2:'#cf983f',r:.3,cc:1,cr:.06,f:1.2,b:.08,skin:3}),'endo'));
+add('twin',twin,27,0);
+function stalkMesh(m){const pts=[];for(let i=0;i<=30;i++){const y=-7.9-4.6*i/30;pts.push(new THREE.Vector2(stalkR(y),y))}pts.push(new THREE.Vector2(.001,-12.5));return mesh(new THREE.LatheGeometry(pts,48),m,'stalk')}
+const stM=c=>mat('stalk',{c:'#86a348',c2:'#5f7f35',r:.65,f:2.5,b:.12,clip:c});
+const discM=c=>mat('disc',{c:'#6b4422',c2:'#3d2411',r:.95,e:.3,f:5,b:.25,clip:c});
+const discMesh=(arc,rot,m)=>{const o=mesh(new THREE.TorusGeometry(.95,.2,14,60,arc),m,'disc');o.rotation.set(-Math.PI/2,0,rot);o.position.y=8.36;o.scale.z=.7;return o};
+twin.add(stalkMesh(stM()),discMesh(Math.PI,-Math.PI/2,discM()));objs[0].g.add(discMesh(Math.PI,-Math.PI/2,discM()));
+// 온전한 열매 (온전히, 자르기에서 쓴다)
+const whole=new THREE.Group();root.add(whole);
+const sk=new THREE.SphereGeometry(1,160,120);sk.scale(...R);
+whole.add(mesh(sk,mat('exo',{...skinO,clip:1}),'exo'),stalkMesh(stM(1)),discMesh(Math.PI*2,0,discM(1)));
+const cap=mesh(new THREE.PlaneGeometry(30,30),mat('cap',{c:'#ffffff',cap:1,r:.42,cc:.45,cr:.2,f:3.2,b:.08,e:.45}),'cap');root.add(cap);
+const capM=cap.material;
+
+/* ───────── 6. 상태와 움직임 ───────── */
+let mode='whole',cur='whole',eye=cam,OX=0,OY=0,TOP=true,odd='',open01=0,cutAt={cross:0,long:0},picked=false,dirty=true,W=1,H=1,tall=false,anim=[];
+const wake=()=>{dirty=true},ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,mix=(a,b,t)=>a+(b-a)*t;
+function tween(ms,fn){if(calm){fn(1);wake();return}const o={s:performance.now(),ms,fn};anim.push(o);wake()}
+function view(az,el){const s=new THREE.Spherical().setFromVector3(cam.position),r0=s.radius,a0=s.theta,p0=s.phi,p1=Math.PI/2-el;let da=az-a0;da=((da+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+ tween(900,t=>{t=ease(t);cam.position.setFromSphericalCoords(mix(r0,60,t),mix(p0,p1,t),a0+da*t);cam.lookAt(0,0,0)})}
+const VIEW={whole:[.45,.32],open:[0,.16],cross:[.12,.95],long:[.12,.12],both:[0,0],odd:[0,0]};
+const HINT={whole:'끌어서 돌리고, 이름을 눌러 보세요',open:'막대를 밀면 층이 벌어졌다 닫힙니다',cross:'막대를 밀면 자르는 높이가 바뀝니다',long:'가운데를 자르면 배아가 보입니다',both:'끌면 두 단면이 함께 돌아갑니다',odd:'보통 체리와 견주어 보세요'};
+const BAR={open:['닫힘','펼침'],cross:['자루 쪽','배꼽 쪽'],long:['뒤쪽','앞쪽']};
+const KT={pea:{endosp:'배젖',endo:'파치먼트',cut:'센터컷',abort:'자라지 못한 씨앗'},tri:{endosp:'배젖',endo:'파치먼트 (따로)',silver:'은피 (따로)',cut:'센터컷'},ele:{endosp:'포개진 씨앗',endo:'파치먼트 (함께)',silver:'은피 (따로)'},emp:{endo:'파치먼트 (멀쩡함)',void:'빈 속',resid:'자라다 만 배젖'}};
+const KW={pea:{endosp:[-4,1.5],endo:[-2.6,-4.6],cut:[3.4,-.4],abort:[5.9,1]},tri:{endosp:[4.5,-2],endo:[2.4,-4.4],silver:[5.1,1.4],cut:[-.9,-1.9]},ele:{endosp:[4.5,1.6],silver:[3.9,-.3],endo:[3.4,-4.4]},emp:{endo:[4.9,2.9],void:[4.5,-.4],resid:[3.1,-1.4]}};
+const NUM={3:'세',4:'네',5:'다섯',6:'여섯',7:'일곱',8:'여덟'};
+function setSeeds(n){seeds=Math.max(3,Math.min(8,n));uN.value=seeds;$('cnt').textContent='씨앗 '+seeds+'개';$('less').disabled=seeds===3;$('more').disabled=seeds===8;wake()}
+$('less').onclick=()=>setSeeds(seeds-1);$('more').onclick=()=>setSeeds(seeds+1);setSeeds(3);
+function pickKind(k){$('count').hidden=mode!=='odd'||k!=='tri';kind=k;picked=false;card('k-'+k);document.querySelectorAll('#kinds button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));wake()}
+document.querySelectorAll('#kinds button').forEach(b=>b.onclick=()=>pickKind(b.dataset.k));
+const multi=()=>mode==='both'||mode==='odd';
+function setMode(m){anim=[];const from=open01;mode=m;picked=false;
+ document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+ $('kinds').hidden=m!=='odd';$('count').hidden=true;$('bar').hidden=m==='odd';if(m==='odd')pickKind(kind);else if(m==='whole'||sel.startsWith('k-'))card('cherry');
+ $('flip').hidden=m!=='cross'&&m!=='both';$('hint').textContent=HINT[m];$('hint').className=m==='open'||m==='both'||m==='odd'?'off':'';$('bar').toggleAttribute('data-off',!BAR[m]);if(BAR[m]){$('b0').textContent=BAR[m][0];$('b1').textContent=BAR[m][1]}
+ view(...VIEW[m]);
+ if(m==='open'){tween(2300,t=>{open01=mix(0,1,t);$('pos').value=open01*1000})}
+ else{open01=0;if(m==='both'||m==='odd'){cutAt.cross=.3;cutAt.long=0}if(m==='cross'||m==='long'){const end=m==='cross'?.3:0,lim=m==='cross'?8.4:6.8;tween(1500,t=>{cutAt[m]=mix(lim,end,ease(t));$('pos').value=(cutAt[m]/lim+1)*500})}}
+ wake()}
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+$('pos').oninput=e=>{anim=[];const v=e.target.value/1000;if(mode==='open')open01=v;else cutAt[mode]=(v*2-1)*(mode==='cross'?8:6.6);wake()};
+$('flip').onclick=()=>{mirror=!mirror;uMir.value=mirror?1:0;$('flip').textContent='홈 방향: '+(mirror?'대칭':'엇갈림');$('flip').setAttribute('aria-pressed',!mirror);wake()};
+function choose(id){if(!PARTS[id])return pickKind(kind);picked=true;card(id);wake()}
+
+const pcam=cam.clone();
+function panes(){const w=stage.clientWidth,h=stage.clientHeight;if(!multi())return[{m:mode,x:0,y:0,w,h,k:''}];
+ if(mode==='odd')return w/h<1.15?[{m:'cross',x:0,y:44,w,h:(h-44)/2,k:'c-'},{m:'cross',x:0,y:44+(h-44)/2,w,h:(h-44)/2,k:kind+'-',odd:1}]:[{m:'cross',x:0,y:0,w:w/2,h,k:'c-'},{m:'cross',x:w/2,y:0,w:w/2,h,k:kind+'-',odd:1}];
+ return w/h<1.15?[{m:'cross',x:0,y:44,w,h:(h-44)*.46,k:'c-'},{m:'long',x:0,y:44+(h-44)*.46,w,h:(h-44)*.54,k:'l-'}]:[{m:'cross',x:0,y:0,w:w/2,h,k:'c-'},{m:'long',x:w/2,y:0,w:w/2,h,k:'l-'}]}
+function enter(p){cur=p.m;W=p.w;H=p.h;OX=p.x;OY=p.y;TOP=p.x===0&&p.y===0;eye=cam;odd=p.odd?kind:'';uKind.value=odd?KN[odd]:0;
+ if(multi()){const s=new THREE.Spherical().setFromVector3(cam.position),v=mode==='odd'?[0,1.12]:VIEW[p.m],el=Math.max(-1.5,Math.min(1.5,v[1]+Math.PI/2-s.phi));pcam.position.setFromSphericalCoords(s.radius,Math.PI/2-el,v[0]+s.theta);pcam.lookAt(0,0,0);pcam.aspect=W/H;pcam.updateProjectionMatrix();pcam.updateMatrixWorld();eye=pcam}
+ place()}
+function place(){
+ const cutting=cur==='cross'||cur==='long',t=cur==='open'?open01:0,e=ease(t);
+ whole.visible=cutting||t<.002;cap.visible=cutting;objs.forEach(o=>o.g.visible=!whole.visible);
+ const turn=ease(Math.min(1,t*1.6));
+ objs.forEach(o=>{o.g.position.x=o.x*e;o.g.rotation.y=o.th?Math.PI-turn*.92:turn*1.12});
+ root.rotation.z=tall?-Math.PI/2*e:0;
+ const hh=60*Math.tan(14*Math.PI/180),hw=hh*W/H;
+ let nx=mix(9.5,tall?11:38,e),ny=mix(12.2,tall?39:11.5,e);
+ const both=multi();const kx=mix(W<520?.6:.62,tall?.66:.95,e),ky=mix(.86,tall?.86:.6,e);
+ if(cutting){nx=8.6;ny=cur==='long'?12:9}
+ const s=both?Math.min(hw*(odd&&H>330?(W<400?.4:.5):W<400&&H>330?.46:W<520?.56:.6)/8.6,hh*.84/(cur==='long'?11.4:8.2)):Math.min(hw*kx/nx,hh*ky/ny);root.scale.setScalar(s);root.position.y=cutting&&cur==='long'?s*1.2:mix(s*1.6,tall?-hh*.09:-hh*.04,e);uS.value=s;
+ root.position.x=odd&&H>330?-hw*.13:tall&&!both?-hw*.17*e:0;
+ clip.normal.set(0,cur==='cross'?-1:0,cur==='long'?-1:0);
+ if(cutting){const c=cutAt[cur];clip.constant=c*s+(cur==='cross'?root.position.y:0);cap.position.set(0,cur==='cross'?c:0,cur==='long'?c:0);cap.rotation.x=cur==='cross'?-Math.PI/2:0}
+ else{clip.normal.set(0,-1,0);clip.constant=1e4}
+ root.updateMatrixWorld(true);
+ mats.forEach(m=>{const p=m.userData.part,u=m.userData.u;const same=p===sel||(sel==='cut'&&p==='seed');u.uDim.value=picked&&!same&&!(m===capM)?.8:0});
+ capM.userData.u.uSel.value=picked?IDS.indexOf(sel):-1;if(picked&&sel==='disc')capM.userData.u.uSel.value=20}
+
+/* ───────── 7. 이름표 ───────── */
+const WANT={cross:{exo:[6.3,3.6],meso:[7,1.2],muc:[6.1,-.6],endo:[5.2,-2.2],silver:[4,-3.9],endosp:[-4.6,1.6],cut:[-1.9,.4]},
+ long:{exo:[4.6,6.4],meso:[6.3,4],muc:[5.9,2.5],endo:[5.7,1.1],silver:[5.4,-.4],endosp:[-2.8,2.6],cut:[-1.7,.2],embryo:[-4,-3.1],stalk:[.5,-10.5]}};
+const anchs=new Map();
+function cutAnchors(){const c=cutAt[cur],k=mode+cur+mirror+odd+seeds+c.toFixed(2);if(anchs.has(k))return anchs.get(k);if(anchs.size>40)anchs.clear();const best={},w=odd?KW[odd]:WANT[cur];
+ for(let u=-7.9;u<8;u+=.12)for(let v=-11.6;v<8.6;v+=.12){const p=cur==='cross'?[u,c,-v]:[u,v,c],id=partAt(...p,odd?KN[odd]:0),g=w[id];if(!g)continue;const d=(u-g[0])**2+(v-g[1])**2;if(!best[id]||d<best[id].d)best[id]={d,p}}
+ const r=Object.entries(best).map(([id,b])=>({id,p:V(...b.p),o:root}));
+ if(cur==='long'&&Math.abs(c)<1.2)r.push({id:'disc',p:V(.6,8.5,c),o:root});
+ if(cur==='cross'&&!multi())r.push({id:'stalk',p:V(0,-10.5,1),o:root});
+ anchs.set(k,r);return r}
+const OPEN=[['exo',0,1,'exo'],['meso',1,-1,'meso'],['muc',2,1,'muc'],['endo',3,-1,'endo'],['silver',4,1,'silver'],['seed',5,-1,'seed'],['cut',5,0,'cut'],['endo',6,1,'twin']];
+const topY=[8.3,8,6.7,6.1,5.8,5.6,7.9];
+const pool=new Map();
+function tag(key,id,text){let b=pool.get(key);if(!b){b=document.createElement('button');b.id='tag-'+key;b.textContent=text;b.onclick=()=>choose(b.dataset.p);$('tags').append(b);pool.set(key,b);b._w=b.offsetWidth;b._h=b.offsetHeight}b.dataset.p=id;return b}
+const FEW={cross:['cut','endosp','silver','endo'],long:['disc','exo','meso','muc','embryo','stalk']};
+const shownTags=new Set();
+function labels(pre){
+ let list=[],lay='side';const e=mode==='open'?open01:0;
+ if(cur==='cross'||cur==='long'){list=cutAnchors().map(a=>({...a,key:pre+a.id,text:odd?KT[odd][a.id]:PARTS[a.id].n}));if(!odd&&pre&&(H<330||mode==='odd'))list=list.filter(a=>FEW[cur].includes(a.id))}
+ else if(e<.02)list=[['disc',0,8.5,.9],['exo',5.6,2.6,5],['stalk',.6,-11,.7]].map(([id,x,y,z])=>({id,key:id,text:PARTS[id].n,p:V(x,y,z),o:root}));
+ else if(e>.72){lay=tall?'right':'rows';list=OPEN.map(([id,i,dir,key])=>({id,key,text:key==='twin'?'다른 한 알':PARTS[id].n,o:objs[i].g,dir:dir||1,p:dir?V(i>1&&i<6?2.6:.4,(tall?1:dir)*topY[i],0):V(1.5,tall?2.6:2.4,.1)}))}
+ list.forEach(a=>{const v=a.o.localToWorld(a.p.clone()).project(eye);a.x=(v.x+1)/2*W;a.y=(1-v.y)/2*H;a.b=tag(a.key,a.id,a.text)});
+ const spread=(arr,k,size,lo,hi,gap)=>{arr.sort((a,b)=>a[k]-b[k]);let p=lo;arr.forEach(a=>{const s=size(a)/2;a[k+'l']=Math.max(a[k],p+s);p=a[k+'l']+s+gap});let q=hi;for(let i=arr.length-1;i>=0;i--){const a=arr[i],s=size(a)/2;a[k+'l']=Math.min(a[k+'l'],q-s);q=a[k+'l']-s-gap}};
+ const hOf=a=>a.b._h,wOf=a=>a.b._w,cx=W/2*(odd&&H>330?.87:1);
+ if(lay==='rows'){for(const d of[1,-1]){const g=list.filter(a=>a.dir===d);spread(g,'x',wOf,14,W-14,8);const ys=g.map(a=>a.y);const y=d>0?Math.max(96,Math.min(...ys)-52):Math.min(H-26,Math.max(...ys)+52);g.forEach(a=>a.yl=y)}}
+ else{const R1=lay==='right'?list:list.filter(a=>a.x>=cx-4),L1=lay==='right'?[]:list.filter(a=>a.x<cx-4);
+  spread(R1,'y',hOf,lay==='right'?16:TOP?74:12,H-10,8);spread(L1,'y',hOf,TOP?90:12,H-10,8);const v=(x)=>{const q=root.localToWorld(V(x,0,0)).project(eye);return(q.x+1)/2*W};
+  const hw=Math.abs(v(8)-v(-8))/2;
+  R1.forEach(a=>a.xl=lay==='right'?W-14-a.b._w/2:Math.min(W-12-a.b._w/2,cx+hw+34+a.b._w/2));L1.forEach(a=>a.xl=Math.max(12+a.b._w/2,cx-hw-34-a.b._w/2))}
+ list.forEach(a=>{a.x+=OX;a.y+=OY;a.xl+=OX;a.yl+=OY;shownTags.add(a.key)});
+ return list.map(a=>{const hot=picked&&a.id===sel&&(a.key!=='twin');a.b.classList.toggle('on',hot);
+  a.b.style.transform=`translate(${(a.xl-a.b._w/2).toFixed(1)}px,${(a.yl-a.b._h/2).toFixed(1)}px)`;
+  const ex=lay==='rows'?a.xl:a.xl>a.x?a.xl-a.b._w/2:a.xl+a.b._w/2,ey=lay==='rows'?(a.yl<a.y?a.yl+a.b._h/2:a.yl-a.b._h/2):a.yl;
+  return`<g class="${hot?'on':''}"><path d="M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}"/><circle cx="${a.x.toFixed(1)}" cy="${a.y.toFixed(1)}" r="3.2"/></g>`}).join('')}
+
+/* ───────── 8. 눌러서 고르기, 크기, 그리기 ───────── */
+let dn=null;const ray=new THREE.Raycaster();
+gl.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
+gl.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const r=gl.domElement.getBoundingClientRect();
+ const px=e.clientX-r.left,py=e.clientY-r.top,pn=panes().find(p=>px>=p.x&&px<=p.x+p.w&&py>=p.y&&py<=p.y+p.h);if(!pn)return;enter(pn);wake();
+ ray.setFromCamera({x:(px-pn.x)/pn.w*2-1,y:1-(py-pn.y)/pn.h*2},eye);
+ const shown=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
+ for(const h of ray.intersectObjects(meshes.filter(shown),false)){const p=h.object.userData.part;
+  if(p==='cap'){const q=root.worldToLocal(h.point.clone()),id=partAt(q.x,q.y,q.z,odd?KN[odd]:0);if(id)return choose(id);continue}
+  if(h.object.material.clippingPlanes&&clip.distanceToPoint(h.point)<0)continue;
+  if(p==='seed'){const q=h.object.worldToLocal(h.point.clone());if(q.x<2.6&&Math.abs(q.z)<.6)return choose('cut')}
+  return choose(p)}
+ picked=false;wake()});
+function size(){W=stage.clientWidth;H=stage.clientHeight;tall=W/H<1.15;gl.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix();$('lines').setAttribute('viewBox',`0 0 ${W} ${H}`);pool.forEach(b=>{b._w=b.offsetWidth;b._h=b.offsetHeight});wake()}
+const ro=new ResizeObserver(size);ro.observe(stage);
+document.fonts?.ready.then(size);
+ctl.addEventListener('change',wake);ctl.addEventListener('start',()=>{anim=anim.filter(a=>a.ms!==900)});
+cam.position.setFromSphericalCoords(60,Math.PI/2-.32,.45);
+function loop(now){requestAnimationFrame(loop);
+ if(anim.length){anim=anim.filter(a=>{const t=Math.min(1,(now-a.s)/a.ms);a.fn(Math.max(0,t));return t<1});dirty=true}
+ ctl.update();if(!dirty)return;dirty=false;shownTags.clear();let svg='';const ps=panes(),fullH=stage.clientHeight;gl.setScissorTest(ps.length>1);
+ ps.forEach((p,i)=>{enter(p);const y=fullH-p.y-p.h;gl.setViewport(p.x,y,p.w,p.h);gl.setScissor(p.x,y,p.w,p.h);gl.render(scene,eye);svg+=labels(p.k)});
+ $('lines').innerHTML=svg;pool.forEach((b,k)=>b.style.visibility=shownTags.has(k)?'visible':'hidden');
+ [0,1].forEach(i=>{const e=$('sec'+i),p=ps[i];const tx=mode==='odd'?['보통 체리',kind==='tri'?NUM[seeds]+' 알 체리':PARTS['k-'+kind].n][i]:['가로 단면 (횡단면)','세로 단면 (종단면)'][i];if(e.textContent!==tx)e.textContent=tx;e.style.visibility=ps.length>1?'visible':'hidden';if(ps.length>1){const big=p.h>330;e.style.transform=`translate(${big?p.x+p.w/2-e.offsetWidth/2:16}px,${big?p.h-44:p.y+p.h-30}px)`}})}
+size();setMode('whole');$('wait').remove();requestAnimationFrame(loop);
+}
+}
+</script>
+</body>
+</html>
