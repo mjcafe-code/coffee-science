@@ -94,6 +94,12 @@ input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:line
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#f6f3e6;border:0}
 input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#f6f3e6;border:0}
 dialog{background:var(--deep);color:var(--ink);border:0;border-radius:18px;padding:26px;width:min(620px,calc(100vw - 32px));max-height:86vh;overflow:auto}
+dialog{padding-top:0}
+dialog .bar{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;margin:0 -26px 10px;padding:14px 14px 10px 26px;background:var(--deep)}
+dialog .bar h2{margin:0}
+dialog #x{margin:0;width:44px;padding:0;font-size:20px;background:#1f4a38}
+dialog .nt{margin-bottom:12px;color:var(--soft)}
+dialog a[target]::after{content:" ↗";font-size:.85em}
 dialog::backdrop{background:#04120cb0}
 dialog h2{font-size:26px;margin-bottom:12px}
 dialog h3{font-size:16px;margin:18px 0 4px;color:var(--gold)}
@@ -119,35 +125,36 @@ dialog button{margin-top:20px;min-height:44px;padding:0 22px;border-radius:22px;
 </div>
 
 <dialog id="info" aria-labelledby="infoT">
-<h2 id="infoT">자료와 표기</h2>
+<div class="bar"><h2 id="infoT">자료와 표기</h2><button id="x" aria-label="닫고 체리로 돌아가기">✕</button></div>
+<p class="nt">자료는 새 탭에서 열립니다. 다 보신 뒤 그 탭을 닫으면 체리가 그대로 있습니다.</p>
 <p>얇은 층이 눈에 보이도록 층의 두께를 실제보다 두껍게 그렸습니다. 색도 층을 구별하기 쉽게 다듬었습니다. 점액질, 파치먼트, 은피는 씨앗을 빙 둘러 감싸지만, 펼친 그림에서는 속이 보이도록 앞쪽을 열어 두었습니다.</p>
 <h3>참고 문헌</h3>
 <ul>
 <li>J. N. Wintgens 엮음, Coffee: Growing, Processing, Sustainable Production (Wiley-VCH, 2004), 1장 The Coffee Plant, 4~5쪽과 16~23쪽: 열매의 단면, 배아, 익는 기간, 별난 콩</li>
-<li><a href="https://www.scielo.br/j/bjpp/a/hsZwcNvkPXHF97CkYgKvfKq/?lang=en">De Castro &amp; Marraccini (2006), 커피 열매 발달</a>: 과육, 파치먼트, 은피의 두께와 은피의 유래</li>
-<li><a href="https://edepot.wur.nl/192247">da Silva, 바헤닝언대학 학위논문, 커피 씨앗의 발아</a>: 센터컷 속을 채우는 층, 배아의 자리</li>
-<li><a href="https://www.scielo.br/j/bjpp/a/zZgRS3Mbwg8KjW8R9bn9X3L/?lang=en">Coffee seed physiology (브라질 식물생리학회지)</a>: 씨앗과 배아의 크기</li>
-<li><a href="https://www.scielo.br/j/brag/a/g883M6vsLkTS7Ld9rTxkpry/abstract/?lang=en">Coffea arabica var. typica의 해부와 발달</a>: 씨방의 구조, 배아의 자리</li>
-<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8814275">J Food Sci Technol 59(2), 2022, 431쪽 그림 1</a>: 횡단면과 종단면. 선 그림은 Wintgens의 그림 1.1과 같은 것입니다</li>
-<li><a href="https://doi.org/10.3390/foods11121672">Production of Coffee Cherry Spirits, Foods 11, 1672, 그림 2</a>: 품종별 실물 단면, 홈이 말린 모양</li>
-<li><a href="https://stir-tea-coffee.com/features/one-cherry-seven-seeds/">One cherry, seven seeds, STiR Coffee and Tea</a>: 일곱 알 아라비카, 밑씨의 배열</li>
-<li><a href="https://doi.org/10.5962/bhl.title.140130">P. J. S. Cramer (1913), 네덜란드령 동인도 커피의 변이에 관한 자료</a>, 197쪽부터: 여러 알 체리의 씨앗 수와 빈 씨앗</li>
-<li><a href="https://sbicafe.ufv.br/items/d06aeccb-623a-4ce0-b4c2-b8f81487ab75">A. J. T. Mendes (1942), 아라비카의 배와 배젖 발달</a>: 외배유가 주피에서 생기는 과정</li>
+<li><a target="_blank" rel="noopener" href="https://www.scielo.br/j/bjpp/a/hsZwcNvkPXHF97CkYgKvfKq/?lang=en">De Castro &amp; Marraccini (2006), 커피 열매 발달</a>: 과육, 파치먼트, 은피의 두께와 은피의 유래</li>
+<li><a target="_blank" rel="noopener" href="https://edepot.wur.nl/192247">da Silva, 바헤닝언대학 학위논문, 커피 씨앗의 발아</a>: 센터컷 속을 채우는 층, 배아의 자리</li>
+<li><a target="_blank" rel="noopener" href="https://www.scielo.br/j/bjpp/a/zZgRS3Mbwg8KjW8R9bn9X3L/?lang=en">Coffee seed physiology (브라질 식물생리학회지)</a>: 씨앗과 배아의 크기</li>
+<li><a target="_blank" rel="noopener" href="https://www.scielo.br/j/brag/a/g883M6vsLkTS7Ld9rTxkpry/abstract/?lang=en">Coffea arabica var. typica의 해부와 발달</a>: 씨방의 구조, 배아의 자리</li>
+<li><a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8814275">J Food Sci Technol 59(2), 2022, 431쪽 그림 1</a>: 횡단면과 종단면. 선 그림은 Wintgens의 그림 1.1과 같은 것입니다</li>
+<li><a target="_blank" rel="noopener" href="https://doi.org/10.3390/foods11121672">Production of Coffee Cherry Spirits, Foods 11, 1672, 그림 2</a>: 품종별 실물 단면, 홈이 말린 모양</li>
+<li><a target="_blank" rel="noopener" href="https://stir-tea-coffee.com/features/one-cherry-seven-seeds/">One cherry, seven seeds, STiR Coffee and Tea</a>: 일곱 알 아라비카, 밑씨의 배열</li>
+<li><a target="_blank" rel="noopener" href="https://doi.org/10.5962/bhl.title.140130">P. J. S. Cramer (1913), 네덜란드령 동인도 커피의 변이에 관한 자료</a>, 197쪽부터: 여러 알 체리의 씨앗 수와 빈 씨앗</li>
+<li><a target="_blank" rel="noopener" href="https://sbicafe.ufv.br/items/d06aeccb-623a-4ce0-b4c2-b8f81487ab75">A. J. T. Mendes (1942), 아라비카의 배와 배젖 발달</a>: 외배유가 주피에서 생기는 과정</li>
 </ul>
 
 <h3>여러 나라 말 이름</h3>
 <ul>
-<li>암하라어: <a href="https://faolex.fao.org/docs/pdf/eth183197.pdf">에티오피아 연방 관보, 커피 유통과 품질 관리 법령 1051/2017호</a>. 점액질과 파치먼트는 법령의 문장에서 낱말만 떼어 옮겼습니다</li>
-<li>프랑스어, 영어: <a href="https://standards.iteh.ai/catalog/standards/sist/93403893-391d-4832-b8af-ef2d4d04a5e8/sist-iso-3509-2011">ISO 3509 커피 용어</a>, <a href="https://agritrop.cirad.fr/567958/1/document_567958.pdf">CIRAD 논문</a>, <a href="https://www.hotellerie-restauration.ac-versailles.fr/cafeologie/diaporama/cerise_cafe_vert.pdf">베르사유 교육청 자료</a></li>
-<li>포르투갈어: <a href="http://www.sapc.embrapa.br/arquivos/consorcio/publicacoes_tecnicas/livro_colheita_preparo.pdf">브라질 Embrapa 커피 연구 컨소시엄, 수확과 가공 안내서</a></li>
-<li>스페인어: <a href="https://revista.coffeemedia.com.co/2017/02/26/estructura-del-fruto-del-cafe/">Coffee Media (콜롬비아)</a>, 멕시코주립대 학위논문</li>
-<li>이탈리아어: <a href="https://www.openstarts.units.it/server/api/core/bitstreams/468c154f-a5e7-4d08-b527-c3ff40018acf/content">트리에스테 대학 학위논문</a></li>
+<li>암하라어: <a target="_blank" rel="noopener" href="https://faolex.fao.org/docs/pdf/eth183197.pdf">에티오피아 연방 관보, 커피 유통과 품질 관리 법령 1051/2017호</a>. 점액질과 파치먼트는 법령의 문장에서 낱말만 떼어 옮겼습니다</li>
+<li>프랑스어, 영어: <a target="_blank" rel="noopener" href="https://standards.iteh.ai/catalog/standards/sist/93403893-391d-4832-b8af-ef2d4d04a5e8/sist-iso-3509-2011">ISO 3509 커피 용어</a>, <a target="_blank" rel="noopener" href="https://agritrop.cirad.fr/567958/1/document_567958.pdf">CIRAD 논문</a>, <a target="_blank" rel="noopener" href="https://www.hotellerie-restauration.ac-versailles.fr/cafeologie/diaporama/cerise_cafe_vert.pdf">베르사유 교육청 자료</a></li>
+<li>포르투갈어: <a target="_blank" rel="noopener" href="http://www.sapc.embrapa.br/arquivos/consorcio/publicacoes_tecnicas/livro_colheita_preparo.pdf">브라질 Embrapa 커피 연구 컨소시엄, 수확과 가공 안내서</a></li>
+<li>스페인어: <a target="_blank" rel="noopener" href="https://revista.coffeemedia.com.co/2017/02/26/estructura-del-fruto-del-cafe/">Coffee Media (콜롬비아)</a>, 멕시코주립대 학위논문</li>
+<li>이탈리아어: <a target="_blank" rel="noopener" href="https://www.openstarts.units.it/server/api/core/bitstreams/468c154f-a5e7-4d08-b527-c3ff40018acf/content">트리에스테 대학 학위논문</a></li>
 <li>일본어, 중국어: 커피 전문 매체 여러 곳에서 함께 쓰는 말</li>
 </ul>
 <h3>만든 이</h3>
 <p>Stage &amp; Visual Design: MJ Tinkering Lab (MJ × Claude)<br>Web Technology: MC Tech Team<br>3D: three.js (MIT) · 글꼴: Hahmlet, Noto Sans KR, Noto Sans Ethiopic (SIL OFL)</p>
-<p style="margin-top:12px;color:var(--soft)">감수: MJ Coffee Science. 잘못된 곳을 찾으시면 <a href="https://mjcoffeescience.tistory.com/">블로그</a>에 알려 주세요.</p>
-<button id="close">닫기</button>
+<p style="margin-top:12px;color:var(--soft)">감수: MJ Coffee Science. 잘못된 곳을 찾으시면 <a target="_blank" rel="noopener" href="https://mjcoffeescience.tistory.com/">블로그</a>에 알려 주세요.</p>
+<div class="ft"><button id="close">체리 구조도 첫 화면으로</button></div>
 </dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
@@ -233,7 +240,7 @@ function card(id){sel=id;const p=PARTS[id];$('cName').textContent=p.n;$('cSci').
  $('cFacts').innerHTML=Object.entries(p.f).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
  $('cNames').innerHTML=Object.keys(LANG).filter(k=>p.names[k]).map(k=>`<li><span>${LANG[k]}</span><b lang="${k==='hanja'?'ko':k==='zh'?'zh-Hans':k}">${p.names[k]}</b></li>`).join('');$('card').scrollTop=0}
 card('cherry');
-$('about').onclick=()=>$('info').showModal();$('close').onclick=()=>$('info').close();
+$('about').onclick=()=>$('info').showModal();$('x').onclick=()=>$('info').close();$('info').onclick=e=>{if(e.target===$('info'))$('info').close()};$('close').onclick=()=>{$('info').close();$('m-whole').click();$('card').scrollTop=0};
 if(gl){
 gl.outputEncoding=THREE.sRGBEncoding;gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=.98;gl.localClippingEnabled=true;
 gl.setPixelRatio(Math.min(devicePixelRatio||1,2));stage.prepend(gl.domElement);
